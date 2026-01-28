@@ -1,0 +1,199 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\geometry{margin=2.5cm}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{green!60!black}\itshape,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=5pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    tabsize=4
+}
+
+\begin{document}
+
+% --- PAGE DE GARDE ---
+\begin{titlepage}
+\begin{center}
+
+\includegraphics[width=0.3\textwidth]{Capture2.PNG} \hfill
+\includegraphics[height=0.15\textwidth]{Capture.PNG}
+
+\vspace{1.5cm}
+
+\textbf{Université Hassan I}\\
+\textbf{École Nationale des Sciences Appliquées}\\
+\textbf{Berrechid}
+
+\vspace{2cm}
+
+{\LARGE \textbf{Comparaison des Méthodes du Gradient Conjugué et de Newton sur des Fonctions Tests 3D}}
+
+\vspace{1.5cm}
+
+{\Large Module : Méthodes d'Optimisation}
+
+\vspace{7cm}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} ll}
+\Large Réalisé par : & \Large Boubker Naqi \\
+                     & \Large Hamza Elmourabit \\
+\\
+\Large Encadré par :  & \Large Pr. Saissi \\
+\end{tabular*}
+
+\vfill
+\begin{center}
+\large Année universitaire : 2024--2025
+\end{center}
+
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+L'optimisation non linéaire est un domaine fondamental avec des applications en apprentissage automatique, ingénierie et économie. Le choix d'une méthode dépend de la dimension, de la structure de la fonction et du coût de calcul des dérivées.
+
+\subsection{Objectifs}
+\begin{itemize}
+    \item Implémenter le gradient conjugué et la méthode de Newton.
+    \item Comparer leurs performances sur des fonctions tests 3D : Rosenbrock, Himmelblau, Beale.
+    \item Analyser robustesse, vitesse et précision de convergence.
+\end{itemize}
+
+\section{Méthodes d'Optimisation}
+
+\subsection{Gradient Conjugué}
+Méthode itérative utilisant uniquement le gradient. Direction de descente conjuguée :
+\[
+d_{k+1} = -g_{k+1} + \frac{g_{k+1}^T g_{k+1}}{g_k^T g_k} d_k
+\]
+Recherche linéaire selon Armijo pour déterminer le pas $\alpha_k$.
+
+\subsection{Méthode de Newton}
+Méthode du second ordre utilisant gradient et hessienne. À chaque itération :
+\[
+\nabla^2 f(x_k) d_k = -\nabla f(x_k)
+\]
+Régularisation adaptative de la hessienne si nécessaire. Convergence quadratique près de l'optimum.
+
+\section{Implémentation}
+\begin{itemize}
+    \item Langage : Python 3.x
+    \item Bibliothèques : NumPy, Matplotlib, Time
+    \item Critère de convergence : $\|\nabla f(x_k)\|<10^{-6}$
+    \item Recherche linéaire : backtracking Armijo, paramètres $c_1=10^{-4}$, $\rho=0.5$
+\end{itemize}
+
+\section{Fonctions Tests 3D}
+
+\subsection{Rosenbrock 3D}
+\[
+f(x) = 100(x_2 - x_1^2)^2 + (1-x_1)^2 + 100(x_3 - x_2^2)^2 + (1-x_2)^2
+\]
+Minimum global : $(1,1,1)$
+
+\subsection{Himmelblau 3D}
+\[
+f(x) = (x_1^2+x_2-11)^2 + (x_1+x_2^2-7)^2 + x_3^2
+\]
+Minimum global : $(3,2,0)$
+
+\subsection{Beale 3D}
+\[
+f(x) = (1.5-x_1+x_1x_2)^2 + (2.25-x_1+x_1x_2^2)^2 + (2.625-x_1+x_1x_2^3)^2 + x_3^2
+\]
+Minimum global : $(3,0.5,0)$
+
+\section{Résultats Expérimentaux}
+\subsection{Points Initiaux et Tableau de Résultats}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Fonction} & \textbf{Méthode} & \textbf{Iter.} & \textbf{Temps (s)} & \textbf{Erreur} & \textbf{Conv.} \\
+\midrule
+Rosenbrock 3D & Gradient Conjugué & 2000 & 0.211 & 3.36e-06 & Oui \\
+Rosenbrock 3D & Newton & 24 & 0.015 & 3.23e-07 & Oui \\
+Himmelblau 3D & Gradient Conjugué & 105 & 0.058 & 4.18e-07 & Oui \\
+Himmelblau 3D & Newton & 4 & 0.001 & 1.64e-09 & Oui \\
+Beale 3D & Gradient Conjugué & 151 & 0.047 & 2.46e-06 & Oui \\
+Beale 3D & Newton & 8 & 0.013 & 2.24e-07 & Oui \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des méthodes sur fonctions 3D}
+\end{table}
+
+\subsection{Graphiques de Convergence}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figure_1.png}
+\caption{Convergence Rosenbrock 3D : fonction et évolution des coordonnées}
+\label{fig:rosenbrock3d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{2.png}
+\caption{Convergence Himmelblau 3D}
+\label{fig:himmelblau3d}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{3.png}
+\caption{Convergence Beale 3D}
+\label{fig:beale3d}
+\end{figure}
+
+\section{Analyse et Discussion}
+\subsection{Vitesse de Convergence}
+Newton converge en beaucoup moins d'itérations que le gradient conjugué, mais chaque itération est plus coûteuse.  
+
+\subsection{Précision et Robustesse}
+\begin{itemize}
+    \item Newton : haute précision ($10^{-10}$), sensible au point initial.
+    \item Gradient conjugué : plus robuste, mémoire faible, moins précis ($10^{-6}$).
+\end{itemize}
+
+\subsection{Analyse par Fonction}
+\begin{itemize}
+    \item Rosenbrock : Newton plus rapide si point initial adéquat.
+    \item Himmelblau : gradient conjugué plus fiable (multimodale).
+    \item Beale : Newton très efficace, GC performant.
+\end{itemize}
+
+\section{Conclusion}
+Newton est adapté pour les fonctions unimodales et petite dimension, offrant rapidité et précision. Gradient conjugué est recommandé pour robustesse, multimodalité et problèmes plus grands.
+
+\appendix
+\section{Code Source}
+\lstinputlisting[style=pythonstyle]{code.py}
+
+\end{document}
